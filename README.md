@@ -60,29 +60,31 @@ The communication architecture consists of:
 
 ## 5. APB Protocol Working
 
-An APB transfer consists of two main phases.
+The APB protocol uses a three-state Finite State Machine (FSM) to control bus transactions. These states are **IDLE, SETUP, and ACCESS**.
 
-### 5.1 Setup Phase
+The actual APB transfer consists of two phases: **SETUP and ACCESS**.
 
-During the Setup phase:
+### 5.1 IDLE State
+- No APB transfer is active.
+- PSEL = 0
+- PENABLE = 0
+- The Master waits for a transfer request.
 
-- The Master asserts PSEL HIGH.
+### 5.2 SETUP Phase
+- The Master selects the target Slave by asserting PSEL HIGH.
 - The address is driven onto PADDR.
-- PWRITE determines the transaction type.
-- For write transactions, PWDATA is also driven.
+- PWRITE determines whether the operation is Read or Write.
+- For Write transactions, PWDATA is also driven.
 - PENABLE remains LOW.
+- The FSM transitions to ACCESS in the next clock cycle.
 
-### 5.2 Access Phase
-
-During the Access phase:
-
-- PENABLE is asserted HIGH.
-- PSEL remains HIGH.
+### 5.3 ACCESS Phase
+- PENABLE is asserted HIGH while PSEL remains HIGH.
 - The selected Slave performs the requested operation.
-- PREADY indicates whether the Slave is ready to complete the transaction.
-- If PREADY remains LOW, the Access phase is extended.
+- PREADY indicates whether the Slave is ready to complete the transfer.
+- If PREADY is LOW, the FSM remains in ACCESS.
 - When PREADY becomes HIGH, the transfer completes.
-
+- The FSM returns to IDLE or proceeds directly to SETUP for the next transfer.
 ---
 
 ## 6. APB Read Operation
